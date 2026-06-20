@@ -1,0 +1,905 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CargoPro CRM | Панель управління закупівлями</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-soft: #eff6ff;
+            --success: #059669;
+            --danger: #dc2626;
+            --warning: #d97706;
+
+            --slate-50: #f8fafc;
+            --slate-100: #f1f5f9;
+            --slate-200: #e2e8f0;
+            --slate-700: #334155;
+            --slate-900: #0f172a;
+
+            --radius: 12px;
+        }
+
+        * {
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--slate-50);
+            color: var(--slate-900);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
+        }
+
+        header {
+            background: white;
+            padding: 1rem 2rem;
+            border-bottom: 1px solid var(--slate-200);
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+
+            font-weight: 800;
+            font-size: 1.25rem;
+            color: var(--slate-900);
+        }
+
+        .brand span {
+            color: var(--primary);
+        }
+
+        .container {
+            display: grid;
+            grid-template-columns: 360px 1fr;
+
+            gap: 2rem;
+
+            max-width: 1600px;
+            margin: 2rem auto;
+            padding: 0 1.5rem;
+
+            width: 100%;
+        }
+
+        @media (max-width: 1100px) {
+            .container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .card {
+            background: white;
+            border-radius: var(--radius);
+            border: 1px solid var(--slate-200);
+
+            padding: 1.5rem;
+
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        h2, h3 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .input-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .field {
+            margin-bottom: 1.25rem;
+            width: 100%;
+        }
+
+        label {
+            display: block;
+
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: var(--slate-700);
+
+            margin-bottom: 0.5rem;
+
+            text-transform: uppercase;
+        }
+
+        input, select {
+            width: 100%;
+
+            padding: 0.75rem;
+
+            border: 1px solid var(--slate-200);
+            border-radius: 8px;
+
+            font-size: 0.9rem;
+
+            transition: all 0.2s;
+
+            background: white;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 0.75rem 1rem;
+
+            border-radius: 8px;
+
+            font-size: 0.9rem;
+            font-weight: 600;
+
+            cursor: pointer;
+
+            transition: 0.2s;
+
+            border: none;
+
+            gap: 8px;
+        }
+
+        .btn-main {
+            background: var(--primary);
+            color: white;
+            width: 100%;
+        }
+
+        .btn-main:hover {
+            background: #1d4ed8;
+        }
+
+        .btn-sub {
+            background: var(--slate-100);
+            color: var(--slate-700);
+        }
+
+        .btn-sub:hover {
+            background: var(--slate-200);
+        }
+
+        .btn-danger {
+            color: var(--danger);
+            background: #fef2f2;
+        }
+
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+
+            gap: 1rem;
+
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+
+            padding: 1.5rem;
+
+            border-radius: var(--radius);
+
+            border-left: 4px solid var(--primary);
+
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .stat-label {
+            font-size: 0.75rem;
+            color: var(--slate-700);
+            font-weight: 500;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: 800;
+
+            display: block;
+
+            margin-top: 0.25rem;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+            width: 100%;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 600px;
+        }
+
+        th {
+            text-align: left;
+
+            padding: 1rem;
+
+            font-size: 0.75rem;
+            color: var(--slate-700);
+
+            background: var(--slate-50);
+        }
+
+        td {
+            padding: 1rem;
+            border-bottom: 1px solid var(--slate-100);
+        }
+
+        .row-total {
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .edit-input {
+            padding: 4px 8px;
+            border: 1px solid transparent;
+            width: 80px;
+        }
+
+        .edit-input:focus {
+            border-color: var(--primary);
+            background: var(--slate-50);
+        }
+
+        @media print {
+            header,
+            aside,
+            .btn,
+            .delete-col {
+                display: none !important;
+            }
+
+            .container {
+                grid-template-columns: 1fr;
+                margin: 0;
+            }
+
+            .card {
+                border: none;
+                box-shadow: none;
+            }
+        }
+
+
+        /* ===== Mobile & tablet improvements ===== */
+        @media (max-width: 768px) {
+            header {
+                padding: 12px 16px;
+                flex-direction: column;
+                gap: 10px;
+                text-align: center;
+            }
+
+            .brand {
+                font-size: 1.1rem;
+            }
+
+            .container {
+                padding: 0 12px;
+                margin: 1rem auto;
+                gap: 1rem;
+            }
+
+            .card {
+                padding: 1rem;
+            }
+
+            .input-grid,
+            .stats-row {
+                grid-template-columns: 1fr;
+            }
+
+            .card-header {
+                flex-direction: column;
+                align-items: stretch;
+                gap: 12px;
+            }
+
+            .card-header > div {
+                display: flex;
+                flex-wrap: wrap;
+                width: 100%;
+            }
+
+            .card-header .btn {
+                flex: 1 1 120px;
+            }
+
+            table {
+                min-width: 0;
+                font-size: 14px;
+            }
+
+            th, td {
+                padding: 10px 6px;
+            }
+
+            .edit-input {
+                width: 100%;
+                min-width: 60px;
+            }
+
+            .btn {
+                min-height: 44px;
+            }
+
+            #live-rate {
+                font-size: 13px !important;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                font-size: 15px;
+            }
+
+            .table-wrap {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .stat-value {
+                font-size: 1.3rem;
+            }
+        }
+
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="brand">
+        📦 CARGO<span>PRO</span>
+    </div>
+
+    <div id="live-rate"
+         style="font-size: 0.8rem; font-weight: 600; color: var(--success);">
+        З'єднання з курсами...
+    </div>
+</header>
+
+<div class="container">
+
+    <aside>
+
+        <div class="card" style="margin-bottom: 1.5rem;">
+
+            <h3>🛠 Налаштування</h3>
+
+            <div class="input-grid" style="margin-top: 1.5rem;">
+
+                <div class="field">
+                    <label>Курс $ (₴)</label>
+                    <input type="number" id="usd" step="0.01" oninput="render()">
+                </div>
+
+                <div class="field">
+                    <label>Курс ¥ (₴)</label>
+                    <input type="number" id="cny" step="0.01" oninput="render()">
+                </div>
+
+                <div class="field">
+                    <label>Курс € (₴)</label>
+                    <input type="number" id="eur" step="0.01" oninput="render()">
+                </div>
+
+            </div>
+
+            <div class="field">
+                <label>Доставка $/кг</label>
+                <input type="number" id="shipPrice" value="12" oninput="render()">
+            </div>
+
+            <div class="input-grid">
+
+                <div class="field">
+                    <label>Комісія %</label>
+                    <input type="number" id="fee" value="0" oninput="render()">
+                </div>
+
+                <div class="field">
+                    <label>Страхування %</label>
+                    <input type="number" id="ins" value="2" oninput="render()">
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="card">
+
+            <h3>➕ Нова позиція</h3>
+
+            <div class="field" style="margin-top: 1.5rem;">
+
+                <label>Шаблон ваги</label>
+
+                <select id="preset" onchange="usePreset()">
+
+                    <option value="">-- Виберіть тип --</option>
+
+                    <!-- 👕 Одяг -->
+                    <optgroup label="👕 Одяг">
+
+                        <option value="0.18">Майка (0.18 кг)</option>
+                        <option value="0.25">Футболка (0.25 кг)</option>
+                        <option value="0.32">Лонгслів (0.32 кг)</option>
+                        <option value="0.45">Сорочка (0.45 кг)</option>
+                        <option value="0.65">Светр (0.65 кг)</option>
+                        <option value="0.90">Світшот (0.90 кг)</option>
+                        <option value="0.95">Худі (0.95 кг)</option>
+                        <option value="1.10">Куртка (1.10 кг)</option>
+                        <option value="2.20">Пуховик (2.20 кг)</option>
+
+                    </optgroup>
+
+                    <!-- 👖 Низ -->
+                    <optgroup label="👖 Низ">
+
+                        <option value="0.28">Шорти (0.28 кг)</option>
+                        <option value="0.55">Спортивні штани (0.55 кг)</option>
+                        <option value="0.75">Джинси (0.75 кг)</option>
+                        <option value="0.80">Карго штани (0.80 кг)</option>
+
+                    </optgroup>
+
+                    <!-- 👟 Взуття -->
+                    <optgroup label="👟 Взуття">
+
+                        <option value="0.65">Сланці (0.65 кг)</option>
+                        <option value="0.90">Кеди (0.90 кг)</option>
+                        <option value="1.30">Кросівки (1.30 кг)</option>
+                        <option value="1.80">Черевики (1.80 кг)</option>
+
+                    </optgroup>
+
+                    <!-- 🎒 Аксесуари -->
+                    <optgroup label="🎒 Аксесуари">
+
+                        <option value="0.15">Кепка (0.15 кг)</option>
+                        <option value="0.12">Шапка (0.12 кг)</option>
+                        <option value="0.10">Окуляри (0.10 кг)</option>
+                        <option value="0.08">Ремінь (0.08 кг)</option>
+                        <option value="0.20">Гаманець (0.20 кг)</option>
+                        <option value="0.35">Сумка (0.35 кг)</option>
+                        <option value="0.75">Рюкзак (0.75 кг)</option>
+
+                    </optgroup>
+
+                    <!-- 📱 Електроніка -->
+                    <optgroup label="📱 Електроніка">
+
+                        <option value="0.18">Навушники (0.18 кг)</option>
+                        <option value="0.25">Мишка (0.25 кг)</option>
+                        <option value="0.45">Павербанк (0.45 кг)</option>
+                        <option value="0.70">Планшет (0.70 кг)</option>
+
+                    </optgroup>
+
+                    <!-- 🏠 Інше -->
+                    <optgroup label="🏠 Інше">
+
+                        <option value="0.25">Декор (0.25 кг)</option>
+                        <option value="0.60">LED підсвітка (0.60 кг)</option>
+                        <option value="1.80">Килимок (1.80 кг)</option>
+
+                    </optgroup>
+
+                </select>
+
+            </div>
+
+            <div class="field">
+                <label>Назва товару</label>
+                <input type="text" id="iName" placeholder="Напр: Air Force 1">
+            </div>
+
+            <div class="input-grid">
+
+                <div class="field">
+                    <label>Ціна (¥)</label>
+                    <input type="number" id="iPrice" placeholder="0">
+                </div>
+
+                <div class="field">
+                    <label>Вага (кг)</label>
+                    <input type="number" id="iWeight" step="0.01" placeholder="0.00">
+                </div>
+
+            </div>
+
+            <button class="btn btn-main" onclick="addItem()">
+                Додати в менеджер
+            </button>
+
+        </div>
+
+    </aside>
+
+    <main>
+
+        <div class="stats-row">
+
+            <div class="stat-card">
+                <span class="stat-label">Підсумок до сплати</span>
+                <span class="stat-value" id="resTotal">0 ₴</span>
+            </div>
+
+            <div class="stat-card" style="border-left-color: var(--success);">
+                <span class="stat-label">Вага брутто</span>
+                <span class="stat-value" id="resWeight">0.0 кг</span>
+            </div>
+
+            <div class="stat-card" style="border-left-color: var(--warning);">
+                <span class="stat-label">Ефективність</span>
+                <span class="stat-value" id="resShipPercent">
+                    0%
+                    <small style="font-size: 0.7rem; color: #64748b;">
+                        (доставка)
+                    </small>
+                </span>
+            </div>
+
+            <div class="stat-card" style="border-left-color: #7c3aed;">
+                <span class="stat-label">Митний ліміт</span>
+                <span class="stat-value" id="resLimit">0 €</span>
+            </div>
+
+        </div>
+
+        <div class="card table-card">
+
+            <div class="card-header">
+
+                <h3>📦 Деталізація посилки</h3>
+
+                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+
+                    <button class="btn btn-sub" onclick="copyReport()">
+                        Копіювати
+                    </button>
+
+                    <button class="btn btn-sub" onclick="window.print()">
+                        Друк
+                    </button>
+
+                    <button class="btn btn-danger" onclick="clearData()">
+                        Очистити
+                    </button>
+
+                </div>
+
+            </div>
+
+            <div class="table-wrap">
+
+                <table>
+
+                    <thead>
+                        <tr>
+                            <th>Найменування</th>
+                            <th>Ціна (¥)</th>
+                            <th>Вага (кг)</th>
+                            <th>Страх.</th>
+                            <th>Сума (₴)</th>
+                            <th class="delete-col"></th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="pTable"></tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </main>
+
+</div>
+
+<script>
+
+    let parcel = JSON.parse(localStorage.getItem('cargo_crm_v3')) || [];
+
+    window.onload = () => {
+        fetchRates();
+        render();
+    };
+
+    async function fetchRates() {
+
+        const rateText = document.getElementById('live-rate');
+
+        try {
+
+            const r = await fetch('https://open.er-api.com/v6/latest/USD');
+            const d = await r.json();
+
+            const usdToUah = d.rates.UAH;
+            const usdToCny = d.rates.CNY;
+            const usdToEur = d.rates.EUR;
+
+            document.getElementById('usd').value = usdToUah.toFixed(2);
+            document.getElementById('cny').value = (usdToUah / usdToCny).toFixed(2);
+            document.getElementById('eur').value = (usdToUah / usdToEur).toFixed(2);
+
+            rateText.innerText = "● Курси валют актуалізовано";
+
+        } catch(e) {
+
+            document.getElementById('usd').value = 41.50;
+            document.getElementById('cny').value = 5.75;
+            document.getElementById('eur').value = 46.00;
+
+            rateText.innerText = "● Офлайн режим";
+            rateText.style.color = "#64748b";
+        }
+
+        render();
+    }
+
+    function usePreset() {
+
+        const v = document.getElementById('preset').value;
+
+        if(v) {
+            document.getElementById('iWeight').value = v;
+        }
+    }
+
+    function addItem() {
+
+        const name = document.getElementById('iName').value || "Без назви";
+        const price = parseFloat(document.getElementById('iPrice').value) || 0;
+        const weight = parseFloat(document.getElementById('iWeight').value) || 0;
+
+        if(price > 0) {
+
+            parcel.push({
+                id: Date.now(),
+                name,
+                price,
+                weight
+            });
+
+            save();
+            render();
+
+            document.getElementById('iName').value = "";
+            document.getElementById('iPrice').value = "";
+        }
+    }
+
+    function editItem(id, field, value) {
+
+        const index = parcel.findIndex(p => p.id === id);
+
+        if(index !== -1) {
+
+            parcel[index][field] =
+                field === 'name'
+                ? value
+                : parseFloat(value) || 0;
+
+            save();
+            render();
+        }
+    }
+
+    function deleteItem(id) {
+
+        parcel = parcel.filter(p => p.id !== id);
+
+        save();
+        render();
+    }
+
+    function clearData() {
+
+        if(confirm("Видалити всі записи?")) {
+
+            parcel = [];
+            save();
+            render();
+        }
+    }
+
+    function save() {
+        localStorage.setItem('cargo_crm_v3', JSON.stringify(parcel));
+    }
+
+    function render() {
+
+        const usd = parseFloat(document.getElementById('usd').value) || 0;
+        const cny = parseFloat(document.getElementById('cny').value) || 0;
+        const eur = parseFloat(document.getElementById('eur').value) || 0;
+
+        const ship = parseFloat(document.getElementById('shipPrice').value) || 0;
+        const feePercent = parseFloat(document.getElementById('fee').value) || 0;
+        const insPercent = parseFloat(document.getElementById('ins').value) || 0;
+
+        const table = document.getElementById('pTable');
+
+        table.innerHTML = "";
+
+        let totalUah = 0;
+        let totalItemsUahOnly = 0;
+        let totalShipUahOnly = 0;
+        let totalW = 0;
+
+        parcel.forEach(p => {
+
+            const itemUah = p.price * cny;
+
+            const insUah = itemUah * (insPercent / 100);
+
+            const roundedW = Math.ceil(p.weight * 10) / 10;
+
+            const shipUah = roundedW * ship * usd;
+
+            const lineTotal = itemUah + insUah + shipUah;
+
+            const lineFinal =
+                lineTotal + (lineTotal * (feePercent / 100));
+
+            totalUah += lineFinal;
+            totalItemsUahOnly += itemUah;
+            totalShipUahOnly += shipUah;
+            totalW += p.weight;
+
+            table.innerHTML += `
+                <tr>
+
+                    <td>
+                        <input
+                            type="text"
+                            class="edit-input"
+                            style="width:100%"
+                            value="${p.name}"
+                            onchange="editItem(${p.id}, 'name', this.value)"
+                        >
+                    </td>
+
+                    <td>
+                        <input
+                            type="number"
+                            class="edit-input"
+                            value="${p.price}"
+                            onchange="editItem(${p.id}, 'price', this.value)"
+                        >
+                    </td>
+
+                    <td>
+                        <input
+                            type="number"
+                            class="edit-input"
+                            step="0.01"
+                            value="${p.weight}"
+                            onchange="editItem(${p.id}, 'weight', this.value)"
+                        >
+                    </td>
+
+                    <td style="color:#64748b">
+                        ${insUah.toFixed(0)} ₴
+                    </td>
+
+                    <td class="row-total">
+                        ${lineFinal.toFixed(0)} ₴
+                    </td>
+
+                    <td class="delete-col">
+                        <button
+                            class="btn btn-danger"
+                            style="padding:4px 8px"
+                            onclick="deleteItem(${p.id})"
+                        >
+                            ×
+                        </button>
+                    </td>
+
+                </tr>
+            `;
+        });
+
+        document.getElementById('resTotal').innerText =
+            totalUah.toLocaleString('uk-UA') + " ₴";
+
+        document.getElementById('resWeight').innerText =
+            (Math.ceil(totalW * 10) / 10).toFixed(1) + " кг";
+
+        const shipEffect =
+            totalUah > 0
+            ? ((totalShipUahOnly / totalUah) * 100).toFixed(0)
+            : 0;
+
+        document.getElementById('resShipPercent').innerHTML =
+            `${shipEffect}% <small style="font-size: 0.7rem; color: #64748b;">(доставка)</small>`;
+
+        const totalEuro =
+            eur > 0
+            ? totalItemsUahOnly / eur
+            : 0;
+
+        const limitEl = document.getElementById('resLimit');
+
+        if(totalEuro > 150) {
+
+            limitEl.innerHTML = `
+                <span style="color: var(--danger)">
+                    ${totalEuro.toFixed(1)} € ⚠️
+                </span>
+            `;
+
+        } else {
+
+            limitEl.innerHTML = `
+                <span style="color: var(--success)">
+                    ${totalEuro.toFixed(1)} €
+                </span>
+            `;
+        }
+    }
+
+    function copyReport() {
+
+        let txt = "📋 ЗВІТ ЗАКУПІВЛІ\n\n";
+
+        parcel.forEach((p, i) => {
+            txt += `${i+1}. ${p.name} — ${p.price}¥ (${p.weight}кг)\n`;
+        });
+
+        txt += `\n💰 РАЗОМ: ${document.getElementById('resTotal').innerText}`;
+
+        txt += `\n⚖️ ВАГА: ${document.getElementById('resWeight').innerText}`;
+
+        txt += `\n🇪🇺 ЛІМІТ: ${document.getElementById('resLimit').innerText}`;
+
+        navigator.clipboard.writeText(txt);
+
+        alert("Звіт скопійовано!");
+    }
+
+</script>
+
+</body>
+</html>
